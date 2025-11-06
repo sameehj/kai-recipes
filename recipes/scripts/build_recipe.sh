@@ -7,7 +7,7 @@ if [ "$#" -lt 1 ]; then
 fi
 
 recipe_path="$1"
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 
 if [ ! -f "$recipe_path" ]; then
