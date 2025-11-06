@@ -1,0 +1,14 @@
+apiVersion: kai.recipe/v1
+name: pixie-tracing
+version: "0.12.0"
+license: Apache-2.0
+upstream:
+  repo: https://github.com/pixie-io/pixie.git
+  ref: main
+category: [observability, tracing]
+build:
+  commands:
+    - bazel build //src/stirling/source_connectors/socket_tracer/bpf:all
+outputs:
+  programs:
+    - path: bazel-bin/src/stirling/source_connectors/socket_tracer/bpf/socket_tracer.bpf.o

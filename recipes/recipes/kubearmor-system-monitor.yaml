@@ -1,0 +1,14 @@
+apiVersion: kai.recipe/v1
+name: kubearmor-system-monitor
+version: "1.0.0"
+license: Apache-2.0
+upstream:
+  repo: https://github.com/kubearmor/KubeArmor.git
+  ref: main
+category: [security, observability]
+build:
+  commands:
+    - make -C BPF
+outputs:
+  programs:
+    - path: BPF/probe.o

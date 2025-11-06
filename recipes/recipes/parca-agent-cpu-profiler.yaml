@@ -1,0 +1,14 @@
+apiVersion: kai.recipe/v1
+name: parca-agent-cpu-profiler
+version: "0.19.0"
+license: Apache-2.0
+upstream:
+  repo: https://github.com/parca-dev/parca-agent.git
+  ref: v0.19.0
+category: [observability, profiling]
+build:
+  commands:
+    - make -C bpf
+outputs:
+  programs:
+    - path: bpf/cpu.bpf.o

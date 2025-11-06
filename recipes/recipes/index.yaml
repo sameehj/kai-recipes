@@ -1,0 +1,109 @@
+packages:
+  - name: falco-syscalls
+    version: "0.37.0"
+    license: Apache-2.0
+    source:
+      repo: https://github.com/falcosecurity/falco.git
+      ref: "0.37.0"
+    oci:
+      ref: ""
+      digest: ""
+  - name: tracee-syscalls
+    version: "0.15.1"
+    license: Apache-2.0
+    source:
+      repo: https://github.com/aquasecurity/tracee.git
+      ref: v0.15.1
+    oci:
+      ref: ""
+      digest: ""
+  - name: bcc-runqlat
+    version: "0.30.0"
+    license: GPL-2.0-only
+    source:
+      repo: https://github.com/iovisor/bcc.git
+      ref: v0.30.0
+    oci:
+      ref: ""
+      digest: ""
+  - name: bcc-biolatency
+    version: "0.30.0"
+    license: GPL-2.0-only
+    source:
+      repo: https://github.com/iovisor/bcc.git
+      ref: v0.30.0
+    oci:
+      ref: ""
+      digest: ""
+  - name: hubble-netflow
+    version: "1.15.0"
+    license: Apache-2.0
+    source:
+      repo: https://github.com/cilium/hubble.git
+      ref: v1.15.0
+    oci:
+      ref: ""
+      digest: ""
+  - name: bpftool-inspector
+    version: "7.4.0"
+    license: BSD-2-Clause
+    source:
+      repo: https://github.com/libbpf/bpftool.git
+      ref: v7.4.0
+    oci:
+      ref: ""
+      digest: ""
+  - name: game-of-life
+    version: "1.0.0"
+    license: MIT
+    source:
+      repo: https://github.com/isovalent/game-of-life.git
+      ref: main
+    oci:
+      ref: ""
+      digest: ""
+  - name: tetragon-process-monitor
+    version: "1.0.0"
+    license: Apache-2.0
+    source:
+      repo: https://github.com/cilium/tetragon.git
+      ref: v1.0.0
+    oci:
+      ref: ""
+      digest: ""
+  - name: kubearmor-system-monitor
+    version: "1.0.0"
+    license: Apache-2.0
+    source:
+      repo: https://github.com/kubearmor/KubeArmor.git
+      ref: main
+    oci:
+      ref: ""
+      digest: ""
+  - name: pixie-tracing
+    version: "0.12.0"
+    license: Apache-2.0
+    source:
+      repo: https://github.com/pixie-io/pixie.git
+      ref: main
+    oci:
+      ref: ""
+      digest: ""
+  - name: katran-lb
+    version: "0.1.0"
+    license: MIT
+    source:
+      repo: https://github.com/facebookincubator/katran.git
+      ref: main
+    oci:
+      ref: ""
+      digest: ""
+  - name: parca-agent-cpu-profiler
+    version: "0.19.0"
+    license: Apache-2.0
+    source:
+      repo: https://github.com/parca-dev/parca-agent.git
+      ref: v0.19.0
+    oci:
+      ref: ""
+      digest: ""

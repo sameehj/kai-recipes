@@ -1,0 +1,14 @@
+apiVersion: kai.recipe/v1
+name: katran-lb
+version: "0.1.0"
+license: MIT
+upstream:
+  repo: https://github.com/facebookincubator/katran.git
+  ref: main
+category: [network]
+build:
+  commands:
+    - make -C bpf
+outputs:
+  programs:
+    - path: bpf/bpf_katran.o

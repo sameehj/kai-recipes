@@ -1,0 +1,104 @@
+name: Build & Publish Recipes
+
+on:
+  push:
+    paths:
+      - 'recipes/recipes/*.yaml'
+      - 'recipes/scripts/**'
+      - '.github/workflows/recipes.yml'
+  workflow_dispatch: {}
+
+jobs:
+  build-publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tooling
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y git jq
+          curl -sSL https://github.com/mikefarah/yq/releases/download/v4.44.3/yq_linux_amd64 -o /usr/local/bin/yq
+          chmod +x /usr/local/bin/yq
+          curl -sSL https://github.com/oras-project/oras/releases/download/v1.2.0/oras_1.2.0_linux_amd64.tar.gz \
+            | sudo tar -xz -C /usr/local/bin oras
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sudo sh -s -- -b /usr/local/bin
+
+      - name: Build recipes
+        run: make recipes
+
+      - name: Login GHCR
+        env:
+          ORAS_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "${ORAS_PASSWORD}" | oras login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Publish artifacts
+        run: |
+          set -euo pipefail
+          REG="ghcr.io/${{ github.repository_owner }}/kai-ebpf"
+          mkdir -p out
+          for r in recipes/recipes/*.yaml; do
+            [ "$(basename "$r")" = "index.yaml" ] && continue
+            NAME=$(yq -r '.name' "$r")
+            VER=$(yq -r '.version' "$r")
+            LICENSE=$(yq -r '.license // ""' "$r")
+            if echo "$LICENSE" | grep -qi 'gpl'; then
+              echo "Skipping publish for $NAME@$VER due to license $LICENSE"
+              continue
+            fi
+            DIR="recipes/dist/$NAME/$VER"
+            if [ ! -d "$DIR" ]; then
+              echo "Skipping $NAME@$VER; artifacts missing"
+              continue
+            fi
+            for ART in "$DIR"/*.o; do
+              [ -e "$ART" ] || continue
+              REF="$REG/$NAME:$VER"
+              syft packages "file:$ART" -o spdx-json > "$ART.spdx.json"
+              oras push "$REF" \
+                --artifact-type application/vnd.ebpf.object \
+                "$ART:application/vnd.ebpf.object" \
+                "$ART.spdx.json:application/spdx+json" \
+                --annotation org.opencontainers.image.title="$NAME" \
+                --annotation org.opencontainers.image.version="$VER"
+              DIGEST=$(oras manifest fetch --descriptor "$REF" | jq -r '.digest')
+              echo "{\"name\":\"$NAME\",\"version\":\"$VER\",\"ref\":\"$REF\",\"digest\":\"$DIGEST\"}" >> out/index.jsonl
+            done
+          done
+
+      - name: Update index.yaml
+        run: |
+          python3 - <<'PY'
+          import yaml, json
+          try:
+            idx = yaml.safe_load(open("recipes/recipes/index.yaml"))
+          except FileNotFoundError:
+            idx = {"packages": []}
+          try:
+            records = [json.loads(line) for line in open("out/index.jsonl")]
+          except FileNotFoundError:
+            records = []
+          lookup = {(r["name"], r["version"]): r for r in records}
+          for pkg in idx.get("packages", []):
+            key = (pkg["name"], str(pkg["version"]))
+            if key in lookup:
+              entry = lookup[key]
+              pkg["oci"] = {"ref": entry["ref"], "digest": entry["digest"]}
+          with open("recipes/recipes/index.yaml", "w") as fh:
+            yaml.safe_dump(idx, fh, sort_keys=False)
+          PY
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add recipes/recipes/index.yaml
+          git commit -m "Update index with OCI digests" || true
+          git push || true
+
+      - name: Upload release artifacts
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: recipes-${{ github.sha }}
+          files: recipes/dist/**/*
