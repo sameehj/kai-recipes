@@ -20,7 +20,9 @@ jobs:
       - name: Install tooling
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y git jq
+          sudo apt-get install -y \
+            git jq clang llvm make bazel golang yamllint \
+            libelf-dev zlib1g-dev
           curl -sSL https://github.com/mikefarah/yq/releases/download/v4.44.3/yq_linux_amd64 -o /usr/local/bin/yq
           chmod +x /usr/local/bin/yq
           curl -sSL https://github.com/oras-project/oras/releases/download/v1.2.0/oras_1.2.0_linux_amd64.tar.gz \

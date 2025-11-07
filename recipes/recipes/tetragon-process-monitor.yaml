@@ -5,9 +5,10 @@ license: Apache-2.0
 upstream:
   repo: https://github.com/cilium/tetragon.git
   ref: v1.0.0
-category: [observability, security]
+category: [observability,security]
 build:
   commands:
+    - sudo apt-get install -y llvm
     - make -C bpf
 outputs:
   programs:

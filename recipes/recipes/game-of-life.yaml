@@ -1,14 +1,14 @@
 apiVersion: kai.recipe/v1
 name: game-of-life
 version: "1.0.0"
-license: MIT
+license: Apache-2.0
 upstream:
   repo: https://github.com/isovalent/game-of-life.git
   ref: main
-category: [demo]
+category: [examples]
 build:
   commands:
-    - make
+    - make BPF_CFLAGS="-I/usr/include/bpf"
 outputs:
   programs:
-    - path: life.bpf.o
+    - path: dist/life_bpfel.o

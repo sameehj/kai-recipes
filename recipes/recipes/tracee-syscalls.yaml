@@ -8,7 +8,7 @@ upstream:
 category: [security]
 build:
   commands:
-    - make -C tracee-ebpf
+    - cd tracee/tracee-ebpf && make
 outputs:
   programs:
-    - path: tracee-ebpf/dist/tracee.bpf.o
+    - path: tracee/tracee-ebpf/dist/tracee.bpf.o

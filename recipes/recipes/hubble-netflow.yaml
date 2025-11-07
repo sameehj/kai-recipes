@@ -4,11 +4,11 @@ version: "1.15.0"
 license: Apache-2.0
 upstream:
   repo: https://github.com/cilium/hubble.git
-  ref: v1.15.0
-category: [observability, network]
+  ref: 1.15.0
+category: [networking]
 build:
   commands:
     - make -C bpf
 outputs:
   programs:
-    - path: bpf/netmonitor.o
+    - path: bpf/netflow.o

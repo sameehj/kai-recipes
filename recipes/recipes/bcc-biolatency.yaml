@@ -8,7 +8,7 @@ upstream:
 category: [observability]
 build:
   commands:
-    - cd tools && clang -target bpf -O2 biolatency.c -c -o biolatency.o
+    - cd tools/biolatency && clang -I../../src -target bpf -O2 biolatency.c -c -o biolatency.o
 outputs:
   programs:
-    - path: tools/biolatency.o
+    - path: tools/biolatency/biolatency.o
