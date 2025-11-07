@@ -19,14 +19,25 @@ jobs:
 
       - name: Install tooling
         run: |
+          set -eux
           sudo apt-get update -y
           sudo apt-get install -y \
-            git jq clang llvm make bazel golang yamllint \
-            libelf-dev zlib1g-dev
+            git jq clang llvm make golang yamllint \
+            libelf-dev zlib1g-dev curl gnupg apt-transport-https
+
+          # --- Install Bazel (via Bazelisk for simplicity) ---
+          sudo curl -L https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64 -o /usr/local/bin/bazel
+          sudo chmod +x /usr/local/bin/bazel
+
+          # --- yq ---
           curl -sSL https://github.com/mikefarah/yq/releases/download/v4.44.3/yq_linux_amd64 -o /usr/local/bin/yq
           chmod +x /usr/local/bin/yq
+
+          # --- ORAS ---
           curl -sSL https://github.com/oras-project/oras/releases/download/v1.2.0/oras_1.2.0_linux_amd64.tar.gz \
             | sudo tar -xz -C /usr/local/bin oras
+
+          # --- Syft ---
           curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sudo sh -s -- -b /usr/local/bin
 
       - name: Build recipes
